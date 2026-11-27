@@ -290,11 +290,14 @@ export default function App() {
 
     const getOvalParams = (w, h) => {
       const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+      const minDim = Math.min(w, h);
+      const rx = isMobile ? minDim * 0.23 : minDim * 0.26;
+      const ry = rx * 1.28;
       return {
         cx: w / 2,
-        cy: isMobile ? h * 0.47 : h / 2,
-        rx: isMobile ? w * 0.145 : w * 0.22,
-        ry: isMobile ? h * 0.24 : h * 0.36,
+        cy: isMobile ? h * 0.46 : h / 2,
+        rx,
+        ry,
       };
     };
 
