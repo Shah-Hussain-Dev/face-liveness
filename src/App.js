@@ -651,18 +651,39 @@ export default function App() {
             </div>
           )}
 
-          {/* Mobile Top Status Bar */}
-          <div className="md:hidden absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 pt-3 pb-2 bg-gradient-to-b from-black/75 to-transparent text-white">
-            <span className="text-sm font-bold tracking-tight">🛡️ Liveness</span>
-            <div className="flex items-center gap-1.5">
-              <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium backdrop-blur-sm ${modelsReady ? 'bg-green-500/30 text-green-200 border border-green-400/40' : 'bg-yellow-500/30 text-yellow-200 border border-yellow-400/40 animate-pulse'
-                }`}>
-                {modelsReady ? '✓ Ready' : '⏳ Loading'}
-              </span>
-              <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium backdrop-blur-sm ${camOn ? 'bg-blue-500/30 text-blue-200 border border-blue-400/40' : 'bg-white/15 text-gray-300'
-                }`}>
-                {camOn ? 'Live' : 'Off'}
-              </span>
+          {/* Mobile Top Status & Camera Bar */}
+          <div className="md:hidden absolute top-0 inset-x-0 z-20 flex flex-col gap-2 px-4 pt-3 pb-3 bg-gradient-to-b from-black/80 via-black/45 to-transparent text-white">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold tracking-tight">🛡️ Liveness</span>
+              <div className="flex items-center gap-1.5">
+                <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium backdrop-blur-sm ${modelsReady ? 'bg-green-500/30 text-green-200 border border-green-400/40' : 'bg-yellow-500/30 text-yellow-200 border border-yellow-400/40 animate-pulse'
+                  }`}>
+                  {modelsReady ? '✓ Ready' : '⏳ Loading'}
+                </span>
+                <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium backdrop-blur-sm ${camOn ? 'bg-blue-500/30 text-blue-200 border border-blue-400/40' : 'bg-white/15 text-gray-300'
+                  }`}>
+                  {camOn ? 'Live' : 'Off'}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-center gap-2 text-xs">
+              <button onClick={() => startCam()} className="inline-flex items-center h-7 px-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white font-medium backdrop-blur-md active:scale-95">
+                ▶ Start Cam
+              </button>
+              <button onClick={stopCam} className="inline-flex items-center h-7 px-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-gray-200 font-medium backdrop-blur-md active:scale-95">
+                ■ Stop Cam
+              </button>
+              <button
+                type="button"
+                onClick={switchCam}
+                title={`Switch camera (Current: ${facingMode === 'user' ? 'Front' : 'Back'})`}
+                aria-label="Switch Front or Back Camera"
+                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-medium backdrop-blur-md shadow-md transition-all active:scale-95"
+              >
+                <CameraFlipIcon className="w-3.5 h-3.5" />
+                <span>{facingMode === 'user' ? 'Front' : 'Back'}</span>
+              </button>
             </div>
           </div>
 
@@ -680,14 +701,14 @@ export default function App() {
 
           {/* Floating Liveness Instruction Banner (Mobile + Desktop) */}
           {activeBtn === 2 && livenessInfo?.banner && (
-            <div className={`absolute top-12 md:top-3 left-1/2 -translate-x-1/2 z-20 w-[92%] md:w-auto md:max-w-lg px-4 py-2 rounded-xl shadow-lg text-white text-center text-xs sm:text-sm font-semibold backdrop-blur-md transition-colors ${bannerBg[livenessInfo.bannerType] || bannerBg.info
+            <div className={`absolute top-[86px] md:top-3 left-1/2 -translate-x-1/2 z-20 w-[92%] md:w-auto md:max-w-lg px-4 py-2 rounded-xl shadow-lg text-white text-center text-xs sm:text-sm font-semibold backdrop-blur-md transition-colors ${bannerBg[livenessInfo.bannerType] || bannerBg.info
               }`}>
               {livenessInfo.banner}
             </div>
           )}
 
           {/* Mobile Floating Bottom Controls + Step Pills */}
-          <div className="md:hidden absolute bottom-0 inset-x-0 z-20 flex flex-col items-center gap-2.5 px-4 pt-8 pb-5 bg-gradient-to-t from-black/90 via-black/65 to-transparent">
+          <div className="md:hidden absolute bottom-0 inset-x-0 z-20 flex flex-col items-center gap-2.5 px-4 pt-8 pb-12 bg-gradient-to-t from-black/90 via-black/60 to-transparent">
             {activeBtn === 2 && livenessInfo && (
               <div className="w-full flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
                 <span className={`px-2 py-0.5 rounded-full font-semibold ${['blink', 'turn', 'verified'].includes(livenessInfo.stage)
@@ -745,25 +766,6 @@ export default function App() {
                   📸 Capture Photo
                 </button>
               )}
-            </div>
-
-            <div className="flex items-center justify-center gap-2 text-xs flex-wrap">
-              <button onClick={() => startCam()} className="px-3 py-1.5 rounded-full bg-white/15 text-white font-medium backdrop-blur-sm active:scale-95">
-                ▶ Start Cam
-              </button>
-              <button onClick={stopCam} className="px-3 py-1.5 rounded-full bg-white/15 text-gray-200 font-medium backdrop-blur-sm active:scale-95">
-                ■ Stop Cam
-              </button>
-              <button
-                type="button"
-                onClick={switchCam}
-                title={`Switch camera (Current: ${facingMode === 'user' ? 'Front' : 'Back'})`}
-                aria-label="Switch Front or Back Camera"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-medium backdrop-blur-md shadow-md transition-all active:scale-95"
-              >
-                <CameraFlipIcon className="w-3.5 h-3.5" />
-                <span>{facingMode === 'user' ? 'Front' : 'Back'}</span>
-              </button>
             </div>
           </div>
         </div>
